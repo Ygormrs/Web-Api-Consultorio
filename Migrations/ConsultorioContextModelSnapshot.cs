@@ -22,7 +22,51 @@ namespace Consultorio.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Consultorio.Models.Entities.Agendamento", b =>
+            modelBuilder.Entity("Consultorio.Models.Entities.Consulta", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("DataHorario")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("data_horario");
+
+                    b.Property<int>("EspecialidadeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PacienteId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("Preco")
+                        .HasPrecision(7, 2)
+                        .HasColumnType("numeric(7,2)")
+                        .HasColumnName("preco");
+
+                    b.Property<int>("ProfissionalId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EspecialidadeId");
+
+                    b.HasIndex("PacienteId");
+
+                    b.HasIndex("ProfissionalId");
+
+                    b.ToTable("Consultas");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Especialidade", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,19 +74,137 @@ namespace Consultorio.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("Horario")
-                        .HasColumnType("timestamp with time zone");
+                    b.Property<bool>("Ativa")
+                        .HasColumnType("boolean");
 
-                    b.Property<int>("Idade")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("NomePaciente")
+                    b.Property<string>("Nome")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("Id");
 
-                    b.ToTable("agendamentos");
+                    b.ToTable("Especialidade");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Paciente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Celular")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Cpf")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Paciente");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Profissional", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Ativo")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Profissional");
+                });
+
+            modelBuilder.Entity("EspecialidadeProfissional", b =>
+                {
+                    b.Property<int>("EspecialidadesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProfissionaisId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("EspecialidadesId", "ProfissionaisId");
+
+                    b.HasIndex("ProfissionaisId");
+
+                    b.ToTable("EspecialidadeProfissional");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Consulta", b =>
+                {
+                    b.HasOne("Consultorio.Models.Entities.Especialidade", "Especialidade")
+                        .WithMany("Consultas")
+                        .HasForeignKey("EspecialidadeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Consultorio.Models.Entities.Paciente", "Paciente")
+                        .WithMany("Consultas")
+                        .HasForeignKey("PacienteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Consultorio.Models.Entities.Profissional", "Profissional")
+                        .WithMany("Consultas")
+                        .HasForeignKey("ProfissionalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Especialidade");
+
+                    b.Navigation("Paciente");
+
+                    b.Navigation("Profissional");
+                });
+
+            modelBuilder.Entity("EspecialidadeProfissional", b =>
+                {
+                    b.HasOne("Consultorio.Models.Entities.Especialidade", null)
+                        .WithMany()
+                        .HasForeignKey("EspecialidadesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Consultorio.Models.Entities.Profissional", null)
+                        .WithMany()
+                        .HasForeignKey("ProfissionaisId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Especialidade", b =>
+                {
+                    b.Navigation("Consultas");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Paciente", b =>
+                {
+                    b.Navigation("Consultas");
+                });
+
+            modelBuilder.Entity("Consultorio.Models.Entities.Profissional", b =>
+                {
+                    b.Navigation("Consultas");
                 });
 #pragma warning restore 612, 618
         }

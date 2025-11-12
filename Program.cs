@@ -12,7 +12,8 @@ builder.Services.AddCors();
 
 builder.Services.AddDbContext<ConsultorioContext>(options =>
 {
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"),
+        assembly => assembly.MigrationsAssembly(typeof(ConsultorioContext).Assembly.FullName));
 });
 
 //Existe o AddScoped, AddTransient e AddSingleton - Estudar as diferenças.
