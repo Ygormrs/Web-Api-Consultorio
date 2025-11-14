@@ -12,9 +12,9 @@ namespace Consultorio.Context
         }
 
         public DbSet<Consulta> Consultas { get; set; }
-        //public DbSet<Especialidade> Especialidades { get; set; }
-        //public DbSet<Paciente> Pacientes { get; set; }
-        //public DbSet<Profissional> Profissionais { get; set; }
+        public DbSet<Especialidade> Especialidades { get; set; }
+        public DbSet<Paciente> Pacientes { get; set; }
+        public DbSet<Profissional> Profissionais { get; set; }
 
         //Função similar ao usar Data Annotations - Fluent API
         //Estou alterando o nome da tabela e das propriedades do banco de dados.
